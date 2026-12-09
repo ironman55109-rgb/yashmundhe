@@ -1,5 +1,14 @@
 (() => {
   const root = document.documentElement, $ = (s) => document.querySelector(s), $$ = (s) => [...document.querySelectorAll(s)];
+
+  // Always open at the top. "instant" bypasses the CSS smooth-scroll so the reset never animates.
+  const toTop = () => scrollTo({ top: 0, left: 0, behavior: "instant" });
+  const clearHash = () => location.hash && history.replaceState(null, "", location.pathname + location.search);
+  if ("scrollRestoration" in history) history.scrollRestoration = "manual";
+  clearHash(); toTop();
+  addEventListener("beforeunload", toTop);                       // reload / leave: next visit starts at 0
+  addEventListener("pageshow", (e) => { if (e.persisted) { clearHash(); toTop(); } }); // back/forward cache
+  addEventListener("load", () => { clearHash(); toTop(); window.ScrollTrigger && ScrollTrigger.refresh(); });
   const menu = $(".menu-toggle"), nav = $(".nav"), bar = $(".topbar");
   const setMenu = (o) => { nav.classList.toggle("open", o); menu.setAttribute("aria-expanded", o); menu.textContent = o ? "×" : "☰"; };
   menu.addEventListener("click", () => setMenu(!nav.classList.contains("open")));
@@ -12,6 +21,7 @@
     root.classList.add("static"); $$("[data-n]").forEach((n) => (n.textContent = n.dataset.n)); return;
   }
   gsap.registerPlugin(ScrollTrigger);
+  ScrollTrigger.clearScrollMemory("manual"); // ScrollTrigger must not restore a saved position either
   const ease = "power3.out";
 
   gsap.set(".line-in", { y: 0, yPercent: 110 });

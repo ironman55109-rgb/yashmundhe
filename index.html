@@ -12,6 +12,13 @@
   <meta name="twitter:card" content="summary" />
   <title>Yash Mundhe — Data Science Graduate | Aspiring Data Analyst</title>
   <script>document.documentElement.classList.add("js")</script>
+  <script>
+    /* Always start at the top: stop the browser restoring scroll and drop any #hash. */
+    if ("scrollRestoration" in history) history.scrollRestoration = "manual";
+    if (location.hash) history.replaceState(null, "", location.pathname + location.search);
+    scrollTo({ top: 0, left: 0, behavior: "instant" });
+  </script>
+
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b1426'/%3E%3Ctext x='9' y='44' font-family='Georgia' font-weight='700' font-size='32' fill='%23f4f1ea'%3EYM%3C/text%3E%3Ccircle cx='54' cy='44' r='4' fill='%232dd4bf'/%3E%3C/svg%3E" />
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"Person","name":"Yash Mundhe","jobTitle":"Data Science Graduate | Aspiring Data Analyst","email":"mailto:yashmundhe225@gmail.com","sameAs":["https://github.com/yashmundhe-eng","https://www.linkedin.com/in/yash-mundhe-0b019b27a/"]}</script>
   <link rel="stylesheet" href="style.css" />
