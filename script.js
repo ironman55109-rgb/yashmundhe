@@ -1,67 +1,50 @@
 (() => {
-  const root = document.documentElement;
-  const $ = (s, c = document) => c.querySelector(s);
-  const $$ = (s, c = document) => [...c.querySelectorAll(s)];
-
-  // Mobile navigation
-  const menu = $(".menu-toggle"), nav = $(".nav");
-  const setMenu = (open) => {
-    nav.classList.toggle("open", open);
-    menu.setAttribute("aria-expanded", String(open));
-    menu.textContent = open ? "×" : "☰";
-  };
+  const root = document.documentElement, $ = (s) => document.querySelector(s), $$ = (s) => [...document.querySelectorAll(s)];
+  const menu = $(".menu-toggle"), nav = $(".nav"), bar = $(".topbar");
+  const setMenu = (o) => { nav.classList.toggle("open", o); menu.setAttribute("aria-expanded", o); menu.textContent = o ? "×" : "☰"; };
   menu.addEventListener("click", () => setMenu(!nav.classList.contains("open")));
   $$(".nav a").forEach((a) => a.addEventListener("click", () => setMenu(false)));
   document.addEventListener("keydown", (e) => e.key === "Escape" && setMenu(false));
+  const onScroll = () => bar.classList.toggle("solid", scrollY > 40); onScroll(); addEventListener("scroll", onScroll, { passive: true });
 
-  // Animations need GSAP and a motion-friendly visitor; otherwise show everything.
-  const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  if (calm || !window.gsap || !window.ScrollTrigger) { root.classList.add("static"); return; }
+  // Without GSAP or with reduced motion, show everything and set final values.
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches || !window.gsap || !window.ScrollTrigger) {
+    root.classList.add("static"); $$("[data-n]").forEach((n) => (n.textContent = n.dataset.n)); return;
+  }
   gsap.registerPlugin(ScrollTrigger);
   const ease = "power3.out";
 
-  // Page-load intro
+  gsap.set(".line-in", { y: 0, yPercent: 110 });
   gsap.timeline({ defaults: { ease } })
-    .to(".line-in", { y: 0, yPercent: 0, duration: 1.1, stagger: 0.12 }, 0.1)
-    .to(".hero-copy > *:not(h1)", { opacity: 1, y: 0, duration: 0.8, stagger: 0.1 }, 0.5)
-    .fromTo(".hero-art", { opacity: 0, x: 40 }, { opacity: 1, x: 0, duration: 1 }, 0.4)
-    .fromTo(".chart-bars i", { scaleY: 0.1 }, { scaleY: 1, duration: 0.9, stagger: 0.07 }, 0.8);
-  gsap.set(".line-in", { yPercent: 110 });
-  gsap.set(".art-card", { rotation: 4 });
+    .to(".line-in", { y: 0, yPercent: 0, duration: 1.1, stagger: 0.14 }, 0.1)
+    .to(".hero-copy>*:not(h1)", { opacity: 1, y: 0, duration: 0.8, stagger: 0.1 }, 0.5)
+    .fromTo(".hero-art", { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: 1.1 }, 0.4)
+    .fromTo(".hero .bars i", { scaleY: 0.1 }, { scaleY: 1, duration: 0.9, stagger: 0.06 }, 0.9)
+    .fromTo(".stroke", { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 1.8 }, 0.8);
 
-  // Scroll reveals, staggered per batch
-  const items = ".section-label,.section-content h2,.about-text,.about-meta,.project-card,.skill-grid article,.empty-project,.timeline article,.cert-block,.extra-grid article,.contact>*";
-  gsap.set(items, { y: 36 });
-  ScrollTrigger.batch(items, {
+  gsap.set(".label,.section h2,.about-grid>*,.stat,.skill-grid .card,.project-card,.ph,.timeline article,.cert,.contact>*", { y: 34 });
+  ScrollTrigger.batch(".label,.section h2,.about-grid>*,.stat,.skill-grid .card,.project-card,.ph,.timeline article,.cert,.contact>*", {
     start: "top 88%", once: true,
     onEnter: (els) => gsap.to(els, { opacity: 1, y: 0, duration: 0.9, stagger: 0.1, ease, overwrite: true })
   });
 
-  // Parallax and scroll progress
-  gsap.to(".hero-art", { yPercent: -8, ease: "none", scrollTrigger: { trigger: ".hero", scrub: 0.6, start: "top top", end: "bottom top" } });
+  // Counters, ring and timeline rail
+  $$("[data-n]").forEach((el) => ScrollTrigger.create({ trigger: el, start: "top 90%", once: true, onEnter: () => {
+    const o = { v: 0 }; gsap.to(o, { v: +el.dataset.n, duration: 1.4, ease, onUpdate: () => (el.textContent = Math.round(o.v)) }); } }));
+  gsap.fromTo(".arc", { strokeDashoffset: 1 }, { strokeDashoffset: 0.22, duration: 1.6, ease, scrollTrigger: { trigger: ".project-card", start: "top 80%", once: true } });
+  gsap.fromTo(".rail", { scaleY: 0 }, { scaleY: 1, ease: "none", scrollTrigger: { trigger: ".timeline", start: "top 70%", end: "bottom 70%", scrub: 0.4 } });
   gsap.to(".progress", { scaleX: 1, ease: "none", scrollTrigger: { scrub: 0.2, start: 0, end: "max" } });
-  $$(".section-content h2").forEach((h) => gsap.to(h, { y: -18, ease: "none", scrollTrigger: { trigger: h, scrub: 0.8, start: "top bottom", end: "bottom top" } }));
+  gsap.to(".hero-art", { yPercent: -10, ease: "none", scrollTrigger: { trigger: ".hero", scrub: 0.6, start: "top top", end: "bottom top" } });
 
-  // Active nav link
-  $$(".nav a[href^='#']:not(.nav-contact)").forEach((a) => {
-    const target = $(a.getAttribute("href"));
-    if (target) ScrollTrigger.create({ trigger: target, start: "top 50%", end: "bottom 50%", toggleClass: { targets: a, className: "active" } });
+  $$(".nav a[href^='#']:not(.btn)").forEach((a) => { const t = $(a.getAttribute("href"));
+    t && ScrollTrigger.create({ trigger: t, start: "top 50%", end: "bottom 50%", toggleClass: { targets: a, className: "active" } }); });
+
+  // Subtle 3D tilt on fine pointers
+  if (matchMedia("(pointer:fine)").matches) $$(".tilt").forEach((el) => {
+    const rx = gsap.quickTo(el, "rotationX", { duration: 0.6, ease }), ry = gsap.quickTo(el, "rotationY", { duration: 0.6, ease });
+    gsap.set(el, { transformPerspective: 1000 });
+    el.addEventListener("pointermove", (e) => { const r = el.getBoundingClientRect();
+      ry(((e.clientX - r.left) / r.width - 0.5) * 8); rx(-((e.clientY - r.top) / r.height - 0.5) * 8); });
+    el.addEventListener("pointerleave", () => { rx(0); ry(0); });
   });
-
-  // Pointer effects (fine pointers only)
-  if (matchMedia("(pointer:fine)").matches) {
-    const dot = $(".cursor"), art = $(".art-card"), heroArt = $(".hero-art");
-    const mx = gsap.quickTo(dot, "x", { duration: 0.25 }), my = gsap.quickTo(dot, "y", { duration: 0.25 });
-    addEventListener("pointermove", (e) => { gsap.set(dot, { opacity: 1 }); mx(e.clientX); my(e.clientY); });
-    $$("a,button").forEach((el) => {
-      el.addEventListener("pointerenter", () => gsap.to(dot, { scale: 3, duration: 0.3 }));
-      el.addEventListener("pointerleave", () => gsap.to(dot, { scale: 1, duration: 0.3 }));
-    });
-    const tx = gsap.quickTo(art, "x", { duration: 0.8, ease }), ty = gsap.quickTo(art, "y", { duration: 0.8, ease });
-    heroArt.addEventListener("pointermove", (e) => {
-      const r = heroArt.getBoundingClientRect();
-      tx(((e.clientX - r.left) / r.width - 0.5) * 24); ty(((e.clientY - r.top) / r.height - 0.5) * 24);
-    });
-    heroArt.addEventListener("pointerleave", () => { tx(0); ty(0); });
-  }
 })();

@@ -21,3 +21,7 @@ No build tools or installation are required.
 - GSAP + ScrollTrigger animations (intro, staggered reveals, parallax, progress bar, cursor), served locally from `assets/vendor`
 - Self-hosted fonts in `assets/fonts`; reduced-motion and no-JS fallbacks
 - Links to the GitHub and LinkedIn profiles listed in the supplied resume
+
+
+## Design
+Navy / off-white / teal theme, Fraunces + Manrope typography, GSAP + ScrollTrigger animations (served locally from `assets/vendor`), self-hosted fonts in `assets/fonts`. Placeholder cards in Projects and More are ready to edit in `index.html`.
