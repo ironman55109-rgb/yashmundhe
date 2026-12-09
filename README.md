@@ -18,5 +18,6 @@ No build tools or installation are required.
 ## Included
 - Responsive navigation
 - Intro / About / Skills / Projects / Education & Training / Certifications / Contact
-- Scroll reveal animations using Intersection Observer
+- GSAP + ScrollTrigger animations (intro, staggered reveals, parallax, progress bar, cursor), served locally from `assets/vendor`
+- Self-hosted fonts in `assets/fonts`; reduced-motion and no-JS fallbacks
 - Links to the GitHub and LinkedIn profiles listed in the supplied resume
