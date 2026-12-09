@@ -19,7 +19,9 @@
     .to(".line-in", { y: 0, yPercent: 0, duration: 1.1, stagger: 0.14 }, 0.1)
     .to(".hero-copy>*:not(h1)", { opacity: 1, y: 0, duration: 0.8, stagger: 0.1 }, 0.5)
     .fromTo(".hero-art", { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: 1.1 }, 0.4)
-    .fromTo(".hero .bars i", { scaleY: 0.1 }, { scaleY: 1, duration: 0.9, stagger: 0.06 }, 0.9)
+    .fromTo(".halo", { scaleY: 0 }, { scaleY: 1, duration: 1.2 }, 0.3)
+    .fromTo(".portrait img", { clipPath: "inset(100% 0 0 0)", scale: 1.1 }, { clipPath: "inset(0% 0 0 0)", scale: 1, duration: 1.5 }, 0.5)
+    .from(".chip,.mini", { opacity: 0, scale: 0.7, duration: 0.8, stagger: 0.15 }, 1.3)
     .fromTo(".stroke", { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 1.8 }, 0.8);
 
   gsap.set(".label,.section h2,.about-grid>*,.stat,.skill-grid .card,.project-card,.ph,.timeline article,.cert,.contact>*", { y: 34 });
@@ -38,6 +40,16 @@
 
   $$(".nav a[href^='#']:not(.btn)").forEach((a) => { const t = $(a.getAttribute("href"));
     t && ScrollTrigger.create({ trigger: t, start: "top 50%", end: "bottom 50%", toggleClass: { targets: a, className: "active" } }); });
+
+  // Hero spotlight, image parallax and magnetic buttons
+  gsap.to(".portrait img", { yPercent: -5, ease: "none", scrollTrigger: { trigger: ".hero", scrub: 0.8, start: "top top", end: "bottom top" } });
+  if (matchMedia("(pointer:fine)").matches) {
+    const hero = $(".hero");
+    hero.addEventListener("pointermove", (e) => { const r = hero.getBoundingClientRect(); hero.style.setProperty("--mx", e.clientX - r.left + "px"); hero.style.setProperty("--my", e.clientY - r.top + "px"); });
+    $$(".btn").forEach((b) => { const x = gsap.quickTo(b, "x", { duration: 0.5, ease }), y = gsap.quickTo(b, "y", { duration: 0.5, ease });
+      b.addEventListener("pointermove", (e) => { const r = b.getBoundingClientRect(); x((e.clientX - r.left - r.width / 2) * 0.25); y((e.clientY - r.top - r.height / 2) * 0.25); });
+      b.addEventListener("pointerleave", () => { x(0); y(0); }); });
+  }
 
   // Subtle 3D tilt on fine pointers
   if (matchMedia("(pointer:fine)").matches) $$(".tilt").forEach((el) => {
